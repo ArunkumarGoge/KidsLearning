@@ -26,13 +26,21 @@ nav{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}nav button{background
 h2{margin:4px 0 14px;font-size:22px}.hint{color:var(--muted);font-size:14px;line-height:1.5}.letterlist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}.letteritem{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.letteritem b{font-size:22px}.letteritem small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.high{border-color:#e7a15a;background:#fff7eb}.low{border-color:#8ac4a8;background:#f1fff7}
 footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 4px}
 .hidden{display:none!important}
+nav button{padding:10px 12px}
+.writehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.writehead h2{margin:0}
+.toggle{display:flex;gap:8px;justify-content:center;margin-bottom:12px}.toggle button,#picker button{background:#fff;border:1px solid var(--line);border-radius:12px;font-weight:800;color:var(--ink)}.toggle button{padding:10px 16px}.toggle button.active{background:var(--ink);color:#fff}
+#picker{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}#picker button{padding:8px 0;font-size:18px}#picker button.started{background:#fff2d8}#picker button.done{background:#dff5e8;border-color:#8ac4a8}#picker button.sel{outline:3px solid var(--orange)}
+canvas{display:block;width:100%;touch-action:none;background:#fff;border:1px solid var(--line);border-radius:16px;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tracePad{height:340px}.linepad{height:150px}.row{margin-bottom:18px}.rowbar{display:flex;gap:8px;align-items:center;margin-top:6px}.rowbar .secondary{padding:9px 13px}.result{flex:1;font-weight:700;font-size:14px}.check{background:var(--green)!important;color:#fff!important}
+.override{display:block;margin-top:4px;background:none;text-decoration:underline;color:var(--muted);padding:2px 0;font-size:12px}
+@media(min-width:600px){#picker{grid-template-columns:repeat(13,1fr)}.linepad{height:170px}}
 @media(min-width:600px){.letterlist{grid-template-columns:repeat(6,1fr)}.cardface{min-height:380px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header><div><div class="brand">🌈 My Alphabet World</div><div class="sub">Little steps, big learning!</div></div><div class="pill" id="streak">⭐ Let's learn</div></header>
-<nav><button class="active" data-tab="learn">Learn</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav>
+<nav><button class="active" data-tab="learn">Learn</button><button data-tab="write">Write</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav>
 
 <section id="learn" class="tab">
 <div class="panel">
@@ -52,10 +60,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 4px}
 </div>
 </section>
 
+<section id="write" class="tab hidden">
+<div class="panel">
+<div class="toggle"><button class="active" data-case="upper">Capital ABC</button><button data-case="lower">Small abc</button></div>
+<div id="picker"></div>
+<div class="writehead"><button class="secondary" id="prevLetter" aria-label="Previous letter">◀</button><h2 id="writeTitle">Capital A</h2><button class="secondary" id="nextLetter" aria-label="Next letter">▶</button></div>
+<p class="hint">1. Trace the dots. Start at number 1 and follow the arrows.</p>
+<canvas id="tracePad" aria-label="Tracing area"></canvas>
+<div class="rowbar"><span class="result" id="traceResult" role="status"></span></div>
+<div class="actions"><button class="secondary" id="showMe">▶ Show me</button><button class="secondary" id="traceClear">Clear</button><button class="secondary check" id="traceCheck">Check</button></div>
+<p class="hint" style="margin-top:24px">2. Now write it yourself, once on each line. Then tap Check.</p>
+<div id="rows"></div>
+</div>
+</section>
+
 <section id="progress" class="tab hidden">
 <div class="panel"><h2>Learning progress</h2><p class="hint">Progress is saved on this device. Uppercase and lowercase are tracked separately.</p>
 <div class="stats"><div class="stat"><strong id="totalAttempts">0</strong><span>Answers</span></div><div class="stat"><strong id="accuracy">—</strong><span>Accuracy</span></div><div class="stat"><strong id="needsWork">0</strong><span>Letters to practise</span></div></div>
 <h2 style="font-size:17px;margin-top:22px">Alphabet overview</h2><div id="letterlist" class="letterlist"></div>
+<h2 style="font-size:17px;margin-top:22px">Writing</h2><p class="hint" id="writingStats"></p>
 <div class="actions"><button class="secondary" id="export">Export progress</button><button class="secondary" id="reset">Reset all progress</button></div></div>
 </section>
 
@@ -70,7 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 4px}
 <button class="secondary" id="saveSettings">Save settings</button>
 </div>
 </section>
-<footer>Made for curious little learners · V1.0 · No account, no cloud, no audio</footer>
+<footer>Made for curious little learners · V2.0 · No account, no cloud, no audio</footer>
 </div>
 <script>
 const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -91,13 +114,14 @@ document.getElementById("correct").onclick=()=>answer(true);
 document.getElementById("incorrect").onclick=()=>answer(false);
 document.getElementById("skip").onclick=()=>{shown++;render()};
 document.getElementById("restart").onclick=()=>{shown=0;render()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="progress")drawProgress()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="progress"){drawProgress();writingProgress()}if(b.dataset.tab==="write")writingShow()});
 function drawProgress(){let all=activeCards(),attempts=all.reduce((a,c)=>a+getStat(c.letter,c.kind).attempts,0),correct=all.reduce((a,c)=>a+getStat(c.letter,c.kind).correct,0);document.getElementById("totalAttempts").textContent=attempts;document.getElementById("accuracy").textContent=attempts?Math.round(correct/attempts*100)+"%":"—";document.getElementById("needsWork").textContent=all.filter(c=>{let s=getStat(c.letter,c.kind);return s.attempts>=2&&s.correct/s.attempts<.7}).length;let html="";alphabet.forEach(l=>{let u=getStat(l,"upper"),lo=getStat(l,"lower"),a=u.attempts+lo.attempts,c=u.correct+lo.correct,rate=a?Math.round(c/a*100):null;let cls=a>=2&&rate<70?"high":a>=3&&rate>=80?"low":"";html+=`<div class="letteritem ${cls}"><b>${l} ${l.toLowerCase()}</b><small>${a?rate+"% · "+a+" tries":"Not practised"}</small></div>`});document.getElementById("letterlist").innerHTML=html}
 document.getElementById("saveSettings").onclick=()=>{data.settings.case=document.querySelector('input[name="case"]:checked').value;save();shown=0;render();alert("Settings saved!")};
 document.querySelectorAll('input[name="case"]').forEach(x=>x.checked=x.value===data.settings.case);
 document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="alphabet-world-progress.json";a.click();URL.revokeObjectURL(a.href)};
-document.getElementById("reset").onclick=()=>{if(confirm("Delete all learning progress on this device? This cannot be undone.")){data=fresh();save();drawProgress();shown=0;render()}};
+document.getElementById("reset").onclick=()=>{if(confirm("Delete all learning progress on this device? This cannot be undone.")){data=fresh();save();drawProgress();writingProgress();shown=0;render()}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();
 </script>
+<script src="writing.js"></script>
 </body></html>
