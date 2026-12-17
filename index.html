@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Alphabet World">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>My Alphabet World</title>
+<style>
+:root{--ink:#263044;--muted:#687386;--paper:#fffaf1;--card:#fff;--orange:#f3a64a;--green:#27845e;--red:#d65c5c;--line:#eee5d7}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff7e8,#f2f7ff);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 2px 12px}.brand{font-weight:850;font-size:clamp(22px,5vw,30px);letter-spacing:-.7px}.sub{color:var(--muted);font-size:14px;margin-top:2px}.pill{background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:30px;font-size:13px;color:var(--muted)}
+nav{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}nav button{background:#fff9;border:1px solid var(--line);padding:10px 14px;border-radius:14px;color:var(--muted);font-weight:700}nav button.active{background:var(--ink);color:white;border-color:var(--ink)}
+.panel{background:#ffffffd9;border:1px solid #fff;border-radius:26px;padding:clamp(18px,5vw,30px);box-shadow:0 12px 35px #46536b12}
+.sessiontop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:700}.progress{height:8px;background:#f0ece5;border-radius:20px;overflow:hidden;margin:12px 0 22px}.progress span{display:block;height:100%;background:var(--orange);width:0;transition:width .2s}
+.cardface{background:linear-gradient(145deg,#fff2d8,#ffe8d5);border-radius:24px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center}
+.letter{font-size:clamp(112px,28vw,190px);line-height:.95;font-weight:900;letter-spacing:-8px;color:#c86c31}.casepair{font-size:clamp(24px,7vw,42px);font-weight:800;color:#8c5939;letter-spacing:3px}.prompt{font-size:17px;color:#765c4b;font-weight:650}
+.feedback{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.feedback button{padding:18px 10px;border-radius:18px;color:white;font-size:18px;font-weight:800;box-shadow:0 5px 0 #00000012}.yes{background:var(--green)}.no{background:var(--red)}button:active{transform:translateY(1px)}
+.secondary{background:#fff;border:1px solid var(--line);color:var(--ink);padding:12px 15px;border-radius:14px;font-weight:700}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px;text-align:center}.stat strong{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+h2{margin:4px 0 14px;font-size:22px}.hint{color:var(--muted);font-size:14px;line-height:1.5}.letterlist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}.letteritem{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.letteritem b{font-size:22px}.letteritem small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.high{border-color:#e7a15a;background:#fff7eb}.low{border-color:#8ac4a8;background:#f1fff7}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 4px}
+.hidden{display:none!important}
+@media(min-width:600px){.letterlist{grid-template-columns:repeat(6,1fr)}.cardface{min-height:380px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">🌈 My Alphabet World</div><div class="sub">Little steps, big learning!</div></div><div class="pill" id="streak">⭐ Let's learn</div></header>
+<nav><button class="active" data-tab="learn">Learn</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button></nav>
+
+<section id="learn" class="tab">
+<div class="panel">
+<div class="sessiontop"><span id="modeLabel">Uppercase & lowercase</span><span id="counter">Card 1</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="cardface">
+<div class="casepair" id="pair">A a</div>
+<div class="letter" id="letter">A</div>
+<div class="prompt" id="prompt">Can you tell me this letter?</div>
+</div>
+<div class="feedback">
+<button class="yes" id="correct">✓ Correct</button>
+<button class="no" id="incorrect">✕ Incorrect</button>
+</div>
+<div class="actions"><button class="secondary" id="skip">Skip for now</button><button class="secondary" id="restart">New session</button></div>
+<p class="hint" style="text-align:center;margin:14px 0 0">You watch, your child answers, and you tap the result. Mistaken letters appear more often.</p>
+</div>
+</section>
+
+<section id="progress" class="tab hidden">
+<div class="panel"><h2>Learning progress</h2><p class="hint">Progress is saved on this device. Uppercase and lowercase are tracked separately.</p>
+<div class="stats"><div class="stat"><strong id="totalAttempts">0</strong><span>Answers</span></div><div class="stat"><strong id="accuracy">—</strong><span>Accuracy</span></div><div class="stat"><strong id="needsWork">0</strong><span>Letters to practise</span></div></div>
+<h2 style="font-size:17px;margin-top:22px">Alphabet overview</h2><div id="letterlist" class="letterlist"></div>
+<div class="actions"><button class="secondary" id="export">Export progress</button><button class="secondary" id="reset">Reset all progress</button></div></div>
+</section>
+
+<section id="settings" class="tab hidden">
+<div class="panel"><h2>Settings</h2><p class="hint">Choose which cards to practise. The app starts with both cases mixed together.</p>
+<div style="display:grid;gap:10px;margin:18px 0">
+<label class="secondary"><input type="radio" name="case" value="both" checked> Uppercase and lowercase</label>
+<label class="secondary"><input type="radio" name="case" value="upper"> Uppercase only</label>
+<label class="secondary"><input type="radio" name="case" value="lower"> Lowercase only</label>
+</div>
+<p class="hint">Adaptive practice uses your feedback. New or less-practised letters are mixed with letters that need more practice.</p>
+<button class="secondary" id="saveSettings">Save settings</button>
+</div>
+</section>
+<footer>Made for curious little learners · V1.0 · No account, no cloud, no audio</footer>
+</div>
+<script>
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const KEY="alphabetWorldV1";
+const fresh=()=>({stats:{},settings:{case:"both"},session:{seen:0,correct:0}});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){data=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function statKey(letter,kind){return letter+":"+kind}
+function getStat(letter,kind){return data.stats[statKey(letter,kind)]||{attempts:0,correct:0,incorrect:0,last:0}}
+function activeCards(){let kinds=data.settings.case==="both"?["upper","lower"]:[data.settings.case];return alphabet.flatMap(l=>kinds.map(k=>({letter:l,kind:k,key:statKey(l,k)})))}
+let current=null,shown=0;
+function weight(c){let s=getStat(c.letter,c.kind);let error=s.attempts?(s.incorrect+1)/(s.attempts+2):.5;let recency=s.last?Math.max(0,1-(Date.now()-s.last)/(1000*60*60*24*5)) :0;return 1+error*5+recency*2+(s.attempts===0?1.3:0)}
+function choose(){let cards=activeCards();let pool=cards.filter(c=>!current||c.key!==current.key);if(!pool.length)pool=cards;let sum=pool.reduce((a,c)=>a+weight(c),0),r=Math.random()*sum;for(let c of pool){r-=weight(c);if(r<=0)return c}return pool[pool.length-1]}
+function render(){current=choose();let ch=current.kind==="upper"?current.letter:current.letter.toLowerCase();document.getElementById("pair").textContent=current.letter+" "+current.letter.toLowerCase();document.getElementById("letter").textContent=ch;document.getElementById("prompt").textContent=current.kind==="upper"?"Can you identify the BIG letter?":"Can you identify the little letter?";document.getElementById("counter").textContent="Card "+(shown+1);document.getElementById("bar").style.width=(shown%10+1)*10+"%"}
+function answer(ok){let s=getStat(current.letter,current.kind);s.attempts++;if(ok){s.correct++;}else{s.incorrect++}s.last=Date.now();data.stats[current.key]=s;data.session.seen++;if(ok)data.session.correct++;shown++;save();render()}
+document.getElementById("correct").onclick=()=>answer(true);
+document.getElementById("incorrect").onclick=()=>answer(false);
+document.getElementById("skip").onclick=()=>{shown++;render()};
+document.getElementById("restart").onclick=()=>{shown=0;render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="progress")drawProgress()});
+function drawProgress(){let all=activeCards(),attempts=all.reduce((a,c)=>a+getStat(c.letter,c.kind).attempts,0),correct=all.reduce((a,c)=>a+getStat(c.letter,c.kind).correct,0);document.getElementById("totalAttempts").textContent=attempts;document.getElementById("accuracy").textContent=attempts?Math.round(correct/attempts*100)+"%":"—";document.getElementById("needsWork").textContent=all.filter(c=>{let s=getStat(c.letter,c.kind);return s.attempts>=2&&s.correct/s.attempts<.7}).length;let html="";alphabet.forEach(l=>{let u=getStat(l,"upper"),lo=getStat(l,"lower"),a=u.attempts+lo.attempts,c=u.correct+lo.correct,rate=a?Math.round(c/a*100):null;let cls=a>=2&&rate<70?"high":a>=3&&rate>=80?"low":"";html+=`<div class="letteritem ${cls}"><b>${l} ${l.toLowerCase()}</b><small>${a?rate+"% · "+a+" tries":"Not practised"}</small></div>`});document.getElementById("letterlist").innerHTML=html}
+document.getElementById("saveSettings").onclick=()=>{data.settings.case=document.querySelector('input[name="case"]:checked').value;save();shown=0;render();alert("Settings saved!")};
+document.querySelectorAll('input[name="case"]').forEach(x=>x.checked=x.value===data.settings.case);
+document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="alphabet-world-progress.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("reset").onclick=()=>{if(confirm("Delete all learning progress on this device? This cannot be undone.")){data=fresh();save();drawProgress();shown=0;render()}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
